@@ -619,7 +619,11 @@ export function ThreadPreviewHubSheet({ route }: PreviewHubRouteProps) {
                       </AppText>
                       <AppText numberOfLines={1} className="text-xs text-foreground-muted">
                         {device.platform === "ios" ? "iOS" : "Android"}
-                        {device.version ? ` · ${device.version}` : ""}
+                        {device.version &&
+                        device.version.trim().toLowerCase() !==
+                          (device.platform === "ios" ? "ios" : "android")
+                          ? ` · ${device.version}`
+                          : ""}
                         {device.booted ? ` · ${gt`Running`}` : ""}
                         {isOpenInThread ? ` · ${gt`Attached`}` : ""}
                       </AppText>

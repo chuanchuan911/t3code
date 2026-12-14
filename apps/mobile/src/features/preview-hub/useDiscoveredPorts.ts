@@ -72,7 +72,8 @@ export function useMobileDiscoveredServers(input: {
     allServers,
     threadServers,
     otherServers,
-    loading: query.isPending,
+    // `discoveredServers` is a live subscription stream, so `isPending` stays true while subscribed.
+    loading: query.isPending && !query.isSuccess,
     error: query.error,
     refresh: query.refresh,
   };

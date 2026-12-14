@@ -1,6 +1,6 @@
 import * as Option from "effect/Option";
 import { useGT } from "gt-react-native";
-import { Pressable, StyleSheet, View } from "react-native";
+import { Keyboard, Pressable, StyleSheet, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SymbolView } from "../../components/ui/AppSymbol";
@@ -25,8 +25,13 @@ export function KeepAlivePreviewOverlay() {
   const insets = useSafeAreaInsets();
   const { themeVariables } = useAppearancePreferences();
 
-  useHardwareBack(session !== null && !minimized, () => {
+  const handleMinimize = () => {
+    Keyboard.dismiss();
     minimizeKeepAlivePreview();
+  };
+
+  useHardwareBack(session !== null && !minimized, () => {
+    handleMinimize();
     return true;
   });
 
@@ -41,23 +46,26 @@ export function KeepAlivePreviewOverlay() {
   return (
     <>
       <View
+        collapsable={false}
         pointerEvents={minimized ? "none" : "auto"}
+        accessibilityElementsHidden={minimized}
+        importantForAccessibility={minimized ? "no-hide-descendants" : "auto"}
         style={[
           StyleSheet.absoluteFill,
           minimized
             ? {
-                opacity: 0,
-                transform: [{ translateX: 10_000 }],
-                zIndex: -1,
+                display: "none",
+                zIndex: 0,
+                elevation: 0,
               }
             : {
-                opacity: 1,
+                display: "flex",
                 zIndex: 100,
                 elevation: 24,
               },
         ]}
       >
-        <KeepAliveSessionHost session={session} minimized={minimized} />
+        <KeepAliveSessionHost session={session} minimized={minimized} onMinimize={handleMinimize} />
       </View>
 
       {minimized ? (
@@ -118,8 +126,9 @@ export function KeepAlivePreviewOverlay() {
 function KeepAliveSessionHost(props: {
   readonly session: NonNullable<ReturnType<typeof useKeepAlivePreviewState>["session"]>;
   readonly minimized: boolean;
+  readonly onMinimize: () => void;
 }) {
-  const { session, minimized } = props;
+  const { session, minimized, onMinimize } = props;
   const prepared = usePreparedConnection(session.environmentId);
   const httpBaseUrl = Option.isSome(prepared) ? prepared.value.httpBaseUrl : null;
   const directHost = extractDirectHost(httpBaseUrl);
@@ -133,7 +142,7 @@ function KeepAliveSessionHost(props: {
         initialMode={session.mode}
         directHost={session.directHost ?? directHost}
         onClose={closeKeepAlivePreview}
-        onMinimize={minimizeKeepAlivePreview}
+        onMinimize={onMinimize}
       />
     );
   }
@@ -146,7 +155,7 @@ function KeepAliveSessionHost(props: {
       initialDeviceKey={session.deviceKey}
       focusedOverride={!minimized}
       onClose={closeKeepAlivePreview}
-      onMinimize={minimizeKeepAlivePreview}
+      onMinimize={onMinimize}
     />
   );
 }
