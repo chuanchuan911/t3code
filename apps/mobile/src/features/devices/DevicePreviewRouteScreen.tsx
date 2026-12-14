@@ -6,11 +6,16 @@ import {
   deviceToolUpdateOwnership,
   deviceToolUpdatePolicy,
 } from "@t3tools/client-runtime/state/device";
-import { useIsFocused, useNavigation, type StaticScreenProps } from "@react-navigation/native";
+import {
+  NavigationContext,
+  useIsFocused,
+  useNavigation,
+  type StaticScreenProps,
+} from "@react-navigation/native";
 import { EnvironmentId, ThreadId } from "@t3tools/contracts";
 import * as Cause from "effect/Cause";
 import { msg, T, useGT } from "gt-react-native";
-import { useEffect, useRef, useState, type RefObject } from "react";
+import { use, useEffect, useRef, useState, type RefObject } from "react";
 import * as Haptics from "expo-haptics";
 import { Accelerometer } from "expo-sensors";
 import { Pressable, View } from "react-native";
@@ -76,19 +81,38 @@ export function DevicePreviewRouteScreen({ route }: DevicePreviewRouteScreenProp
   );
 }
 
-export function DevicePreviewScreen({
-  environmentId,
-  threadId,
-  onClose,
-  onMaximize,
-  initialDeviceKey,
-}: {
+type DevicePreviewScreenProps = {
   readonly environmentId: EnvironmentId;
   readonly threadId: ThreadId;
   readonly onClose: () => void;
+  readonly onMinimize?: () => void;
   readonly onMaximize?: (deviceKey: string | null) => void;
   readonly initialDeviceKey?: string;
-}) {
+  readonly focusedOverride?: boolean;
+};
+
+export function DevicePreviewScreen(props: DevicePreviewScreenProps) {
+  const hasNavigation = use(NavigationContext) !== null;
+  if (props.focusedOverride !== undefined || !hasNavigation) {
+    return <DevicePreviewScreenInner {...props} focused={props.focusedOverride ?? true} />;
+  }
+  return <DevicePreviewScreenWithFocus {...props} />;
+}
+
+function DevicePreviewScreenWithFocus(props: DevicePreviewScreenProps) {
+  const focused = useIsFocused();
+  return <DevicePreviewScreenInner {...props} focused={focused} />;
+}
+
+function DevicePreviewScreenInner({
+  environmentId,
+  threadId,
+  onClose,
+  onMinimize,
+  onMaximize,
+  initialDeviceKey,
+  focused,
+}: DevicePreviewScreenProps & { readonly focused: boolean }) {
   const embedded = onMaximize !== undefined;
   const insets = useSafeAreaInsets();
   // In a pane the stream sits below the pane's bar, which content otherwise slides under.
@@ -96,7 +120,6 @@ export function DevicePreviewScreen({
   // NativeColumnContent already insets the sides, so only a book fold moves the hidden-controls pill.
   const handleBounds = deriveBottomControlInsets(useNativeColumnLayoutMetrics());
   const { themeVariables } = useAppearancePreferences();
-  const focused = useIsFocused();
   const foreground = useAppForeground();
   const [selectedKey, setSelectedKey] = useState<string | null>(initialDeviceKey ?? null);
   const [inputConnected, setInputConnected] = useState(false);
@@ -334,6 +357,13 @@ export function DevicePreviewScreen({
           <View className="px-3" style={{ paddingTop: Math.max(insets.top, 12) }}>
             <GlassSurface className="flex-row items-center gap-1 p-1">
               <SheetCloseButton accessibilityLabel={gt`Close device preview`} onClose={onClose} />
+              {onMinimize ? (
+                <ControlPill
+                  accessibilityLabel={gt`Minimize device preview to chat`}
+                  icon="arrow.down.right.and.arrow.up.left"
+                  onPress={onMinimize}
+                />
+              ) : null}
               <AppText numberOfLines={1} className="flex-1 text-center font-t3-medium text-base">
                 {preview?.name ?? gt({ context: "screen title" })`Devices`}
               </AppText>
@@ -358,6 +388,13 @@ export function DevicePreviewScreen({
         >
           <GlassSurface className="flex-row items-center gap-1 p-1">
             <SheetCloseButton accessibilityLabel={gt`Close device preview`} onClose={onClose} />
+            {onMinimize ? (
+              <ControlPill
+                accessibilityLabel={gt`Minimize device preview to chat`}
+                icon="arrow.down.right.and.arrow.up.left"
+                onPress={onMinimize}
+              />
+            ) : null}
             <ControlPill
               accessibilityLabel={gt`Show device controls`}
               icon="chevron.down"

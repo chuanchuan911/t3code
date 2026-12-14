@@ -8,15 +8,19 @@ const { Children, loaded } = vi.hoisted(() => ({
   loaded: [] as string[],
 }));
 
-vi.mock("react-native", () => ({ View: Children }));
+vi.mock("react-native", () => ({ View: Children, Pressable: Children }));
 vi.mock("react-native-safe-area-context", () => ({ SafeAreaView: Children }));
 vi.mock("@react-navigation/native", () => ({ useNavigation: () => ({ goBack: vi.fn() }) }));
+vi.mock("../../components/ui/AppSymbol", () => ({ SymbolView: () => null }));
 vi.mock("../../components/ui/AppText", () => ({ AppText: Children }));
 vi.mock("../../components/ui/Dialog", () => ({ alert: vi.fn() }));
 vi.mock("../../components/ui/EmptyState", () => ({ EmptyState: () => null }));
 vi.mock("../../state/entities", () => ({ useEnvironmentPreviewTunnelOff: () => false }));
 vi.mock("../../state/environments", () => ({
   useEnvironments: () => ({ presentationById: new Map() }),
+}));
+vi.mock("../../state/session", () => ({
+  usePreparedConnection: () => ({ _tag: "None" }),
 }));
 vi.mock("../settings/appearance/AppearancePreferencesProvider", () => ({
   useAppearancePreferences: () => ({ themeVariables: {} }),
@@ -25,6 +29,9 @@ vi.mock("./BrowserBar", () => ({
   BrowserChrome: (props: {
     children: (page: { topInset: number; onScrollDirection: () => void }) => ReactNode;
   }) => <>{props.children({ topInset: 0, onScrollDirection: () => {} })}</>,
+}));
+vi.mock("./DirectWebView", () => ({
+  DirectWebView: () => null,
 }));
 vi.mock("./TunnelWebView", () => ({
   TunnelWebView: ({ url }: { url: string }) => {

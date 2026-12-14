@@ -145,6 +145,7 @@ import {
   type ThreadUnavailableReason,
 } from "./thread-route-hydration";
 import { ThreadHeader } from "./ThreadHeader";
+import { useKeepAlivePreviewState } from "../preview-hub/keepAlivePreviewStore";
 import { resumeThread } from "@t3tools/client-runtime/state/resume-thread";
 import {
   useAndroidWorkspaceBack,
@@ -962,6 +963,20 @@ function ThreadRouteContent(
       : { environmentId: selectedThread.environmentId, threadId: selectedThread.id };
   const gitActionProgress = useGitActionProgress(gitActionProgressTarget, gitActionThreadRef);
 
+  const handleOpenPreviewHub = () => {
+    if (!selectedThread) return;
+    navigation.navigate("ThreadPreviewHub", {
+      environmentId: String(selectedThread.environmentId),
+      threadId: String(selectedThread.id),
+    });
+  };
+  const keepAlivePreview = useKeepAlivePreviewState();
+  const hasActivePreviewForThread =
+    keepAlivePreview.session !== null &&
+    selectedThread !== null &&
+    keepAlivePreview.session.environmentId === selectedThread.environmentId &&
+    keepAlivePreview.session.threadId === selectedThread.id;
+
   const handleOpenGitInspector = () => {
     navigation.setParams({ inspector: undefined });
     setChosenInspectorMode("git");
@@ -1590,6 +1605,8 @@ function ThreadRouteContent(
               cwd={requiresWorktreePath ? selectedThreadWorktreePath : selectedThreadCwd}
               inspectorMode={inspectorMode}
               onOpenFilesInspector={handleOpenFilesInspector}
+              onOpenPreviewHub={handleOpenPreviewHub}
+              previewActive={hasActivePreviewForThread}
               onReturnToThread={props.onReturnToThread}
             />
           )

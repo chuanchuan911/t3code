@@ -1,6 +1,6 @@
 import { BlurView } from "expo-blur";
 import { GlassView, isGlassEffectAPIAvailable } from "expo-glass-effect";
-import { useNavigation } from "@react-navigation/native";
+import { NavigationContext } from "@react-navigation/native";
 import { use, useEffect, useState, type ReactNode } from "react";
 import { Platform, Pressable, StyleSheet, TextInput, View } from "react-native";
 import Animated, {
@@ -61,10 +61,10 @@ export function BrowserChrome(props: {
   const overlay = Platform.OS === "ios" && props.scrollsUnderBar;
   const duo = isDuoDevice(useDeviceType());
   const hidesStatusBar = !props.inPane && duo;
-  const navigation = useNavigation();
+  const navigation = use(NavigationContext);
   // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- the status bar is a native screen option
   useEffect(() => {
-    if (!hidesStatusBar) return;
+    if (!hidesStatusBar || !navigation) return;
     navigation.setOptions({ statusBarHidden: compact, statusBarAnimation: "fade" });
   }, [navigation, hidesStatusBar, compact]);
   // The page stays inset by the whole bar, so the bar shrinking never moves it, like Safari's.

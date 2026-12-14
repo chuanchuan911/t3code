@@ -65,6 +65,8 @@ import { ThreadTerminalRouteScreen } from "./features/terminal/ThreadTerminalRou
 import { DevicePreviewRouteScreen } from "./features/devices/DevicePreviewRouteScreen";
 import { BrowserPreviewRouteScreen } from "./features/browser/BrowserPreviewRouteScreen";
 import { LocalPreviewRouteScreen } from "./features/browser/LocalPreviewRouteScreen";
+import { KeepAlivePreviewOverlay } from "./features/preview-hub/KeepAlivePreviewOverlay";
+import { ThreadPreviewHubSheet } from "./features/preview-hub/ThreadPreviewHubSheet";
 import { GitBranchesSheet } from "./features/threads/git/GitBranchesSheet";
 import { GitCommitSheet } from "./features/threads/git/GitCommitSheet";
 import { GitConfirmSheet } from "./features/threads/git/GitConfirmSheet";
@@ -533,6 +535,7 @@ function RootStackLayout(props: {
                 workspaceRouteName={workspaceLocation.routeName}
               >
                 {props.children}
+                <KeepAlivePreviewOverlay />
                 <HardwareKeyboardCommandOverlay />
               </AdaptiveWorkspaceLayout>
             </AndroidWorkspaceTabsProvider>
@@ -776,6 +779,10 @@ const RootStackConfig = createWorkspaceStackNavigator({
       screen: LocalPreviewRouteScreen,
       linking: "environments/:environmentId/local-preview",
       options: immersiveRoute({ fullWidth: true }),
+    }),
+    ThreadPreviewHub: createNativeStackScreen({
+      screen: ThreadPreviewHubSheet,
+      options: sheetRoute({ detent: 0.85, androidMaxDetent: 0.96 }),
     }),
     ThreadReview: createNativeStackScreen({
       screen: ReviewSheet,

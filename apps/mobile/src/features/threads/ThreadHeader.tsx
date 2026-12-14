@@ -53,6 +53,8 @@ export function ThreadHeader(props: {
   readonly cwd: string | null;
   readonly inspectorMode: ThreadInspectorMode | null;
   readonly onOpenFilesInspector: () => void;
+  readonly onOpenPreviewHub?: () => void;
+  readonly previewActive?: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
@@ -119,6 +121,17 @@ export function ThreadHeader(props: {
   const openInEditor = useAtomCommand(shellEnvironment.openInEditor, { reportFailure: false });
   const filesVisible = props.inspectorMode === "files" && panes.auxiliaryPaneVisible;
   const actions: AppBarAction[] = [];
+  if (props.onOpenPreviewHub) {
+    actions.push({
+      accessibilityLabel: gt`Open preview hub`,
+      icon: "globe",
+      selected:
+        props.previewActive === true ||
+        (props.inspectorMode === "preview" && panes.auxiliaryPaneVisible),
+      separateBackground: false,
+      onPress: props.onOpenPreviewHub,
+    });
+  }
   if (props.hasThreadCwd) {
     actions.push({
       accessibilityLabel: filesVisible ? gt`Close files` : gt`Open files`,
