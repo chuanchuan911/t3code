@@ -8128,7 +8128,13 @@
   "82aeb2358dc16045": ["En attente de ", ["groups"]],
   "1bd9dfcadea4c554": ["Exécution de ", ["groups"]],
   "5caab9cd43475707": ["En attente de toi · ", ["kind"]],
-  "ece450a743ee54dc": ["En attente de toi · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "En attente de toi · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Attend ton action",
   "94d9357656f20c22": ["En attente de toi · ", ["tasks"]],
   "d0a56145cb89b208": "En attente d’un sous-agent",
@@ -12150,7 +12156,6 @@
   "99d18c196f32dd0e": ["Masquer ", ["tab"]],
   "93e4cb5e21ff0d3c": ["Monter ", ["tab"]],
   "4f64e3b547e31a00": ["Descendre ", ["tab"]],
-  "2e6a07a7d9171845": ["Les notifications nécessitent ", ["product"], " dans ce build de l’app."],
   "ef321515d35aa916": "Installez un build plus récent de l’app pour activer les notifications",
   "a4003c18149ab034": "Les notifications des agents ne sont pas disponibles sur cette plateforme.",
   "5446e5374cd0f737": "Rechercher dans les licences open source",
@@ -13691,7 +13696,14 @@
   "9f93cd2411723c4a": "Appuyez longuement sur un fil. Choisissez « Plus » → « Ajouter au groupe » ou, s’il est déjà groupé, « Plus » → « Groupe ». Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "3842b7c563d94e76": "Appuyez longuement sur un fil. Dans « Plus » puis « Organiser » si présent, choisissez « Ajouter au groupe » ou « Déplacer vers le groupe ». Les forks et les fils lancés par l’agent rejoignent automatiquement le groupe. Les sous-agents restent à part.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " fil"], "other": [["shown"], " fils"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " fil"],
+        "other": [["shown"], " fils"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests : ", ["count"]],
   "3e9a8eef15d24479": "Affiche les fils du groupe.",
@@ -14472,5 +14484,17 @@
   "1200e62a6d540c14": [["hop"], " · Non vérifié"],
   "35191466396e93e0": ["+", ["percent"], " % maintenant"],
   "eb1790e015a8b351": ["+", ["percent"], " % Réinitialisation imminente"],
-  "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], " % dans ", ["duration"]],
+  "8a8c73c4090e9083": "Notifications directes et Tailscale",
+  "16a1f53d1fcb55eb": "Tâche terminée",
+  "7b103bacf374db0f": "Échec de la tâche",
+  "2c6e7c5d7dfb9dff": "En attente de votre réponse",
+  "0d6e1e858f556bb1": "Notifications de tâches prêtes",
+  "65df2a38bba5531d": "Vous serez averti ici lorsqu’une tâche se termine, échoue ou attend votre réponse.",
+  "054b20cc85192414": "Canal de notification coupé",
+  "b1104c87a0e3fa99": "Activez le canal de notification des alertes d’agent dans les réglages système pour afficher les bannières.",
+  "33354e27e847dad4": "Afficher une notification dans la barre d’état quand une tâche se termine ou vous sollicite via LAN, Tailscale ou connexion directe.",
+  "f793b8f5e8bc307d": "Affiche une carte de progression silencieuse pendant l’exécution des tâches pour maintenir les connexions directes en arrière-plan.",
+  "caa9a6c08f0483d7": "Envoyer une notification de test",
+  "6266a67d0594ee45": "Envoie une alerte exemple pour vérifier les bannières, le son et les autorisations de notification."
 }

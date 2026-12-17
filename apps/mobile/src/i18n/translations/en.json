@@ -7930,7 +7930,13 @@
   "82aeb2358dc16045": ["Waiting on ", ["groups"]],
   "1bd9dfcadea4c554": ["Running ", ["groups"]],
   "5caab9cd43475707": ["Waiting on you · ", ["kind"]],
-  "ece450a743ee54dc": ["Waiting on you · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Waiting on you · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Needs you",
   "94d9357656f20c22": ["Waiting on you · ", ["tasks"]],
   "d0a56145cb89b208": "Waiting on a subagent",
@@ -11904,7 +11910,6 @@
   "99d18c196f32dd0e": ["Hide ", ["tab"]],
   "93e4cb5e21ff0d3c": ["Move ", ["tab"], " up"],
   "4f64e3b547e31a00": ["Move ", ["tab"], " down"],
-  "2e6a07a7d9171845": ["Notifications require ", ["product"], " in this app build."],
   "ef321515d35aa916": "Install a newer app build to enable notifications",
   "a4003c18149ab034": "Agent notifications are unavailable on this platform.",
   "5446e5374cd0f737": "Search open-source licenses",
@@ -13425,7 +13430,14 @@
   "9f93cd2411723c4a": "Long-press a thread. Choose More → Add to group, or More → Group if already grouped. Forks and agent-started threads join automatically. Subagents stay separate.",
   "3842b7c563d94e76": "Long-press a thread. Under More (then Organize if shown), choose Add to group or Move to group. Forks and agent-started threads join automatically. Subagents stay separate.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " thread"], "other": [["shown"], " threads"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " thread"],
+        "other": [["shown"], " threads"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Shows the group's threads.",
@@ -14194,5 +14206,17 @@
   "1200e62a6d540c14": [["hop"], " · Not checked"],
   "35191466396e93e0": ["+", ["percent"], "% now"],
   "eb1790e015a8b351": ["+", ["percent"], "% Resets momentarily"],
-  "8e371011c030c973": ["+", ["percent"], "% in ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], "% in ", ["duration"]],
+  "8a8c73c4090e9083": "Direct & Tailscale notifications",
+  "16a1f53d1fcb55eb": "Task finished",
+  "7b103bacf374db0f": "Task failed",
+  "2c6e7c5d7dfb9dff": "Waiting for your reply",
+  "0d6e1e858f556bb1": "Task notifications ready",
+  "65df2a38bba5531d": "You will be notified here when a task finishes, fails, or needs your reply.",
+  "054b20cc85192414": "Notification channel muted",
+  "b1104c87a0e3fa99": "Enable the Agent alerts notification channel in system Settings to see banners.",
+  "33354e27e847dad4": "Notify in the status bar when tasks finish or need you across LAN, Tailscale, and direct connections.",
+  "f793b8f5e8bc307d": "Show a silent progress card while tasks run to help keep direct connections alive in the background.",
+  "caa9a6c08f0483d7": "Send test notification",
+  "6266a67d0594ee45": "Post a sample alert to verify banners, sound, and notification permissions."
 }

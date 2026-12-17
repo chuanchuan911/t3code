@@ -8014,7 +8014,13 @@
   "82aeb2358dc16045": ["Väntar på ", ["groups"]],
   "1bd9dfcadea4c554": ["Kör ", ["groups"]],
   "5caab9cd43475707": ["Väntar på dig · ", ["kind"]],
-  "ece450a743ee54dc": ["Väntar på dig · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Väntar på dig · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Behöver dig",
   "94d9357656f20c22": ["Väntar på dig · ", ["tasks"]],
   "d0a56145cb89b208": "Väntar på en subagent",
@@ -11994,7 +12000,6 @@
   "99d18c196f32dd0e": ["Dölj ", ["tab"]],
   "93e4cb5e21ff0d3c": ["Flytta upp ", ["tab"]],
   "4f64e3b547e31a00": ["Flytta ned ", ["tab"]],
-  "2e6a07a7d9171845": ["Aviseringar kräver ", ["product"], " i den här appversionen."],
   "ef321515d35aa916": "Installera en nyare appversion för att aktivera aviseringar",
   "a4003c18149ab034": "Agentaviseringar är inte tillgängliga på den här plattformen.",
   "5446e5374cd0f737": "Sök licenser för öppen källkod",
@@ -13523,7 +13528,14 @@
   "9f93cd2411723c4a": "Tryck länge på en tråd. Välj ”Mer” → ”Lägg till i grupp” eller ”Mer” → ”Grupp” om tråden redan ingår i en grupp. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "3842b7c563d94e76": "Tryck länge på en tråd. Öppna ”Mer” och sedan ”Organisera” om det visas. Välj ”Lägg till i grupp” eller ”Flytta till grupp”. Förgreningar och trådar som agenten startar läggs till automatiskt. Subagenter hålls åtskilda.",
   "47cd1f3aafc890ef": [
-    ["count", "plural", { "one": [["shown"], " tråd"], "other": [["shown"], " trådar"] }]
+    [
+      "count",
+      "plural",
+      {
+        "one": [["shown"], " tråd"],
+        "other": [["shown"], " trådar"]
+      }
+    ]
   ],
   "5ca008b1629ffacb": ["Pull requests: ", ["count"]],
   "3e9a8eef15d24479": "Visar gruppens trådar.",
@@ -14280,5 +14292,17 @@
   "1200e62a6d540c14": [["hop"], " · Inte kontrollerad"],
   "35191466396e93e0": ["+", ["percent"], " % nu"],
   "eb1790e015a8b351": ["+", ["percent"], " % Återställs strax"],
-  "8e371011c030c973": ["+", ["percent"], " % om ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], " % om ", ["duration"]],
+  "8a8c73c4090e9083": "Direkt- och Tailscale-aviseringar",
+  "16a1f53d1fcb55eb": "Uppgift klar",
+  "7b103bacf374db0f": "Uppgift misslyckades",
+  "2c6e7c5d7dfb9dff": "Väntar på ditt svar",
+  "0d6e1e858f556bb1": "Uppgiftsaviseringar klara",
+  "65df2a38bba5531d": "Du får en avisering här när en uppgift är klar, misslyckas eller behöver ditt svar.",
+  "054b20cc85192414": "Aviseringskanal ljudlös",
+  "b1104c87a0e3fa99": "Aktivera aviseringskanalen för agentvarningar i systeminställningarna för att se banderoller.",
+  "33354e27e847dad4": "Avisera i statusfältet när uppgifter via LAN, Tailscale eller direktanslutning blir klara eller behöver dig.",
+  "f793b8f5e8bc307d": "Visar ett tyst förloppskort medan uppgifter körs för att hålla direktanslutningar aktiva i bakgrunden.",
+  "caa9a6c08f0483d7": "Skicka testavisering",
+  "6266a67d0594ee45": "Skicka en exempelavisering för att kontrollera banderoller, ljud och aviseringsbehörigheter."
 }

@@ -8,6 +8,22 @@ interface AndroidAgentNotifications {
   setThreadOnScreen?(path: string | null): void;
   openLiveUpdateSettings?(): boolean;
   showShowcaseActivity?(scheme: string, data: Record<string, string>): void;
+  postLocalAlert?(
+    scheme: string,
+    alertId: string,
+    title: string,
+    body: string,
+    path: string | null,
+    group: string | null,
+    suppressWhenOnScreen: boolean,
+  ): boolean;
+  updateLocalActivity?(
+    scheme: string,
+    data: Record<string, string>,
+    active: boolean,
+    useForegroundService: boolean,
+  ): void;
+  clearLocalActivity?(): void;
 }
 
 const native =
@@ -44,6 +60,38 @@ export function clearAndroidAgentNotifications(): void {
 
 export function setAndroidThreadOnScreen(path: string | null): void {
   native?.setThreadOnScreen?.(path);
+}
+
+export function postAndroidLocalAgentAlert(input: {
+  readonly alertId: string;
+  readonly title: string;
+  readonly body: string;
+  readonly path: string | null;
+  readonly group: string | null;
+  readonly suppressWhenOnScreen?: boolean;
+}): boolean {
+  if (!native?.postLocalAlert) return false;
+  return native.postLocalAlert(
+    appScheme(),
+    input.alertId,
+    input.title,
+    input.body,
+    input.path,
+    input.group,
+    input.suppressWhenOnScreen ?? true,
+  );
+}
+
+export function updateAndroidLocalAgentActivity(input: {
+  readonly data: Record<string, string>;
+  readonly active: boolean;
+  readonly useForegroundService: boolean;
+}): void {
+  native?.updateLocalActivity?.(appScheme(), input.data, input.active, input.useForegroundService);
+}
+
+export function clearAndroidLocalAgentActivity(): void {
+  native?.clearLocalActivity?.();
 }
 
 export function supportsAndroidLiveUpdateSettings(): boolean {

@@ -5,14 +5,19 @@ import android.app.Notification
 import android.app.AlarmManager
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Service
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.content.SharedPreferences
+import android.content.pm.ServiceInfo
 import android.net.Uri
 import android.os.Build
+import android.os.IBinder
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
+import androidx.core.app.ServiceCompat
+import androidx.core.content.ContextCompat
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ProcessLifecycleOwner
 import com.google.firebase.messaging.RemoteMessage
@@ -35,9 +40,72 @@ class AgentActivityDismissReceiver : BroadcastReceiver() {
   }
 }
 
+class LocalAgentActivityDismissReceiver : BroadcastReceiver() {
+  override fun onReceive(context: Context, intent: Intent) {
+    AgentNotifications.dismissLocalActivity(context)
+  }
+}
+
 class AgentActivityExpiryReceiver : BroadcastReceiver() {
   override fun onReceive(context: Context, intent: Intent) {
     AgentNotifications.expire(context)
+  }
+}
+
+/** Lightweight foreground service that keeps direct LAN/Tailscale sockets alive while runs are active. */
+class AgentActivityKeepAliveService : Service() {
+  override fun onBind(intent: Intent?): IBinder? = null
+
+  override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+    if (intent?.action == ACTION_STOP) {
+      stopSelfQuietly()
+      return START_NOT_STICKY
+    }
+    val notification = AgentNotifications.currentLocalActivityNotification(this)
+    try {
+      val serviceType =
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+          ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC
+        } else {
+          0
+        }
+      ServiceCompat.startForeground(
+        this,
+        AgentNotifications.LOCAL_ACTIVITY_ID,
+        notification,
+        serviceType
+      )
+    } catch (_: Throwable) {
+      stopSelf()
+      return START_NOT_STICKY
+    }
+    if (!AgentNotifications.hasActiveLocalActivity()) {
+      stopSelfQuietly()
+    }
+    return START_NOT_STICKY
+  }
+
+  override fun onTimeout(startId: Int) {
+    stopSelfQuietly()
+  }
+
+  override fun onTimeout(startId: Int, fgsType: Int) {
+    stopSelfQuietly()
+  }
+
+  override fun onDestroy() {
+    AgentNotifications.onLocalKeepAliveServiceDestroyed()
+    super.onDestroy()
+  }
+
+  private fun stopSelfQuietly() {
+    ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
+    stopSelf()
+  }
+
+  companion object {
+    const val ACTION_UPDATE = "expo.modules.t3agentnotifications.LOCAL_ACTIVITY_UPDATE"
+    const val ACTION_STOP = "expo.modules.t3agentnotifications.LOCAL_ACTIVITY_STOP"
   }
 }
 
@@ -50,9 +118,16 @@ object AgentNotifications {
   private const val ALERT_TAG = "t3-agent-alert"
   private const val ALERT_THREAD_TAG = "$ALERT_TAG-thread:"
   private const val ACTIVITY_ID = 73001
+  internal const val LOCAL_ACTIVITY_ID = 73002
   private const val MAX_MESSAGE_AGE_MS = 10 * 60 * 1000L
   private const val RUNNING_LIFETIME_MS = 2 * 60 * 60 * 1000L
   private const val MAX_LIFETIME_MS = 24 * 60 * 60 * 1000L
+
+  @Volatile private var localActivityActive: Boolean = false
+  @Volatile private var localActivityDismissed: Boolean = false
+  @Volatile private var localActivityScheme: String = "t3code"
+  @Volatile private var localActivityData: Map<String, String> = emptyMap()
+  @Volatile private var localServiceRunning: Boolean = false
 
   @Synchronized
   fun configure(
@@ -263,6 +338,205 @@ object AgentNotifications {
     channels(context)
     data["alert_id"]?.let { postAlert(context, scheme, data, it) }
     showActivity(context, scheme, data, data["active"] == "true", RUNNING_LIFETIME_MS)
+  }
+
+  @Synchronized
+  fun postLocalAlert(
+    context: Context,
+    scheme: String,
+    alertId: String,
+    title: String,
+    body: String,
+    path: String?,
+    group: String?,
+    suppressWhenOnScreen: Boolean
+  ): Boolean {
+    if (!NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+      return false
+    }
+    channels(context)
+    if (Build.VERSION.SDK_INT >= 26 &&
+      manager(context).getNotificationChannel(ALERT_CHANNEL)?.importance ==
+      NotificationManager.IMPORTANCE_NONE
+    ) {
+      return false
+    }
+    val resumed = ProcessLifecycleOwner.get().lifecycle.currentState.isAtLeast(
+      Lifecycle.State.RESUMED
+    )
+    val visibleThread = threadOnScreen
+    if (suppressWhenOnScreen && resumed && visibleThread != null && path != null && path == visibleThread) {
+      return false
+    }
+    val threadGroup = group?.takeIf { it.isNotBlank() }
+    val tag = threadGroup?.let { "$ALERT_THREAD_TAG$it" } ?: ALERT_TAG
+    val id = if (threadGroup != null) 0 else alertId.hashCode()
+    val notificationGroup = threadGroup ?: ALERT_TAG
+    val trimmedTitle = title.take(120)
+    val trimmedBody = body.take(608)
+    val effectiveScheme = resolveEffectiveScheme(context, scheme)
+    val notification = base(context, ALERT_CHANNEL)
+      .setContentTitle(trimmedTitle)
+      .setContentText(trimmedBody)
+      .setStyle(NotificationCompat.BigTextStyle().bigText(trimmedBody))
+      .setAutoCancel(true)
+      .setShowWhen(true)
+      .setWhen(System.currentTimeMillis())
+      .setGroup(notificationGroup)
+      .setContentIntent(
+        contentIntent(context, effectiveScheme, path, (threadGroup ?: alertId).hashCode()),
+      )
+      .build()
+    manager(context).notify(tag, id, notification)
+    return true
+  }
+
+  private fun resolveEffectiveScheme(context: Context, fallback: String): String {
+    val resId = context.resources.getIdentifier("share_into_scheme", "string", context.packageName)
+    if (resId != 0) {
+      val configured = runCatching { context.getString(resId).trim() }.getOrNull()
+      if (!configured.isNullOrEmpty()) return configured
+    }
+    return fallback
+  }
+
+  internal fun hasActiveLocalActivity(): Boolean = localActivityActive && !localActivityDismissed
+
+  internal fun currentLocalActivityNotification(context: Context): Notification {
+    channels(context)
+    val data = localActivityData
+    val scheme = localActivityScheme
+    if (data.isEmpty()) {
+      return base(context, ACTIVITY_CHANNEL)
+        .setOngoing(true)
+        .setOnlyAlertOnce(true)
+        .setSilent(true)
+        .setContentTitle("Agent activity")
+        .setContentText("Running")
+        .setContentIntent(contentIntent(context, scheme, "/", LOCAL_ACTIVITY_ID))
+        .build()
+    }
+    return buildLocalActivityNotification(context, scheme, data, active = true)
+  }
+
+  @Synchronized
+  fun updateLocalActivity(
+    context: Context,
+    scheme: String,
+    data: Map<String, String>,
+    active: Boolean,
+    useForegroundService: Boolean
+  ) {
+    val wasActive = localActivityActive
+    localActivityScheme = scheme
+    localActivityData = data
+    if (!active || !NotificationManagerCompat.from(context).areNotificationsEnabled()) {
+      localActivityActive = false
+      localActivityDismissed = false
+      stopLocalActivity(context)
+      return
+    }
+    if (!wasActive) {
+      localActivityDismissed = false
+    }
+    localActivityActive = true
+    if (localActivityDismissed) {
+      stopLocalActivity(context)
+      return
+    }
+    channels(context)
+    val notification = buildLocalActivityNotification(context, scheme, data, active = true)
+    if (useForegroundService) {
+      if (localServiceRunning) {
+        manager(context).notify(LOCAL_ACTIVITY_ID, notification)
+      } else {
+        val started = tryStartLocalKeepAliveService(context)
+        if (!started) {
+          manager(context).notify(LOCAL_ACTIVITY_ID, notification)
+        }
+      }
+    } else {
+      stopLocalKeepAliveService(context)
+      manager(context).notify(LOCAL_ACTIVITY_ID, notification)
+    }
+  }
+
+  internal fun onLocalKeepAliveServiceDestroyed() {
+    localServiceRunning = false
+  }
+
+  @Synchronized
+  fun dismissLocalActivity(context: Context) {
+    localActivityDismissed = true
+    stopLocalActivity(context)
+  }
+
+  @Synchronized
+  fun clearLocalActivity(context: Context) {
+    localActivityActive = false
+    localActivityDismissed = false
+    localActivityData = emptyMap()
+    stopLocalActivity(context)
+  }
+
+  private fun stopLocalActivity(context: Context) {
+    stopLocalKeepAliveService(context)
+    manager(context).cancel(LOCAL_ACTIVITY_ID)
+  }
+
+  private fun tryStartLocalKeepAliveService(context: Context): Boolean {
+    return try {
+      val intent = Intent(context, AgentActivityKeepAliveService::class.java)
+        .setAction(AgentActivityKeepAliveService.ACTION_UPDATE)
+      ContextCompat.startForegroundService(context, intent)
+      localServiceRunning = true
+      true
+    } catch (_: Throwable) {
+      localServiceRunning = false
+      false
+    }
+  }
+
+  private fun stopLocalKeepAliveService(context: Context) {
+    if (!localServiceRunning) return
+    localServiceRunning = false
+    try {
+      context.stopService(Intent(context, AgentActivityKeepAliveService::class.java))
+    } catch (_: Throwable) {
+      // Service was already stopped.
+    }
+  }
+
+  private fun buildLocalActivityNotification(
+    context: Context,
+    scheme: String,
+    data: Map<String, String>,
+    active: Boolean
+  ): Notification {
+    val dismissIntent = PendingIntent.getBroadcast(
+      context,
+      LOCAL_ACTIVITY_ID,
+      Intent(context, LocalAgentActivityDismissReceiver::class.java),
+      PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+    )
+    val presentation = ActivityPresentation(data, active)
+    val effectiveScheme = resolveEffectiveScheme(context, scheme)
+    val openThread = contentIntent(context, effectiveScheme, data["activity_path"], LOCAL_ACTIVITY_ID)
+    val builder = base(context, ACTIVITY_CHANNEL)
+      .setOngoing(active)
+      .setOnlyAlertOnce(true)
+      .setSilent(true)
+      .setTimeoutAfter(RUNNING_LIFETIME_MS)
+      .setColorized(false)
+      .setRequestPromotedOngoing(active)
+      .setShortCriticalText(if (active) presentation.chip else null)
+      .setContentIntent(openThread)
+      .setDeleteIntent(dismissIntent)
+    presentation.applyTo(builder, context)
+    val action = presentation.action
+    if (action != null && openThread != null) builder.addAction(0, action, openThread)
+    if (active) builder.addAction(0, "Dismiss", dismissIntent)
+    return builder.build()
   }
 
   private fun updateActivity(

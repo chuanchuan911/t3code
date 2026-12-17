@@ -8831,7 +8831,13 @@
   "82aeb2358dc16045": ["Oczekiwanie na ", ["groups"]],
   "1bd9dfcadea4c554": ["Uruchomiono ", ["groups"]],
   "5caab9cd43475707": ["Czeka na ciebie · ", ["kind"]],
-  "ece450a743ee54dc": ["Czeka na ciebie · ", { "i": 1, "v": "v" }],
+  "ece450a743ee54dc": [
+    "Czeka na ciebie · ",
+    {
+      "i": 1,
+      "v": "v"
+    }
+  ],
   "3e1325a7c4923f84": "Czeka na ciebie",
   "94d9357656f20c22": ["Czeka na ciebie · ", ["tasks"]],
   "d0a56145cb89b208": "Oczekiwanie na subagenta",
@@ -13112,7 +13118,6 @@
   "99d18c196f32dd0e": ["Ukryj ", ["tab"]],
   "93e4cb5e21ff0d3c": ["Przenieś ", ["tab"], " wyżej"],
   "4f64e3b547e31a00": ["Przenieś ", ["tab"], " niżej"],
-  "2e6a07a7d9171845": ["Powiadomienia wymagają ", ["product"], " w tej wersji aplikacji."],
   "ef321515d35aa916": "Zainstaluj nowszą wersję aplikacji, aby włączyć powiadomienia",
   "a4003c18149ab034": "Powiadomienia agenta są niedostępne na tej platformie.",
   "5446e5374cd0f737": "Szukaj licencji open source",
@@ -15550,5 +15555,17 @@
   "1200e62a6d540c14": [["hop"], " · Nie sprawdzono"],
   "35191466396e93e0": ["+", ["percent"], "% teraz"],
   "eb1790e015a8b351": ["+", ["percent"], "% resetuje się za chwilę"],
-  "8e371011c030c973": ["+", ["percent"], "% za ", ["duration"]]
+  "8e371011c030c973": ["+", ["percent"], "% za ", ["duration"]],
+  "8a8c73c4090e9083": "Powiadomienia bezpośrednie i Tailscale",
+  "16a1f53d1fcb55eb": "Zadanie zakończone",
+  "7b103bacf374db0f": "Zadanie nie powiodło się",
+  "2c6e7c5d7dfb9dff": "Oczekuje na Twoją odpowiedź",
+  "0d6e1e858f556bb1": "Powiadomienia o zadaniach gotowe",
+  "65df2a38bba5531d": "Otrzymasz tutaj powiadomienie, gdy zadanie się zakończy, nie powiedzie lub będzie wymagać odpowiedzi.",
+  "054b20cc85192414": "Kanał powiadomień wyciszony",
+  "b1104c87a0e3fa99": "Włącz kanał powiadomień alertów agenta w ustawieniach systemu, aby widzieć banery.",
+  "33354e27e847dad4": "Powiadamiaj na pasku stanu, gdy zadania przez LAN, Tailscale lub połączenia bezpośrednie zakończą się lub wymagają uwagi.",
+  "f793b8f5e8bc307d": "Pokazuje cichą kartę postępu podczas wykonywania zadań, aby pomóc utrzymać bezpośrednie połączenia w tle.",
+  "caa9a6c08f0483d7": "Wyślij powiadomienie testowe",
+  "6266a67d0594ee45": "Wyślij przykładowy alert, aby sprawdzić banery, dźwięk i uprawnienia powiadomień."
 }

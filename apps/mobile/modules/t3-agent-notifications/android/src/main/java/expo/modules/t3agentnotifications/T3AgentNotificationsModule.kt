@@ -34,6 +34,50 @@ class T3AgentNotificationsModule : Module() {
       AgentNotifications.setThreadOnScreen(path)
     }
 
+    Function("postLocalAlert") {
+        scheme: String,
+        alertId: String,
+        title: String,
+        body: String,
+        path: String?,
+        group: String?,
+        suppressWhenOnScreen: Boolean
+      ->
+      appContext.reactContext?.let {
+        AgentNotifications.postLocalAlert(
+          context = it,
+          scheme = scheme,
+          alertId = alertId,
+          title = title,
+          body = body,
+          path = path,
+          group = group,
+          suppressWhenOnScreen = suppressWhenOnScreen
+        )
+      } ?: false
+    }
+
+    Function("updateLocalActivity") {
+        scheme: String,
+        data: Map<String, String>,
+        active: Boolean,
+        useForegroundService: Boolean
+      ->
+      appContext.reactContext?.let {
+        AgentNotifications.updateLocalActivity(
+          context = it,
+          scheme = scheme,
+          data = data,
+          active = active,
+          useForegroundService = useForegroundService
+        )
+      }
+    }
+
+    Function("clearLocalActivity") {
+      appContext.reactContext?.let { AgentNotifications.clearLocalActivity(it) }
+    }
+
     Function("openLiveUpdateSettings") {
       val context = appContext.reactContext
       if (context == null || Build.VERSION.SDK_INT < 36) {
